@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
-import { Building2, Phone, MapPin, Mail, ArrowUpRight } from "lucide-react";
+import { Phone, MapPin, Mail, ArrowUpRight } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
+import { servicesData } from "../data/servicesData";
+import logoLight from "../assets/logo-light.svg";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { currentLanguage, t } = useLanguage();
 
   return (
     <footer className="bg-primary text-white border-t border-white/10 pt-16 pb-8">
@@ -11,21 +15,15 @@ export default function Footer() {
           
           {/* Company Brief */}
           <div className="flex flex-col gap-4">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded bg-accent flex items-center justify-center shadow-md">
-                <Building2 className="text-primary w-5 h-5 stroke-[2.5]" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-sans font-extrabold text-lg text-white tracking-wider leading-none">
-                  TARKIIB
-                </span>
-                <span className="font-sans text-[8px] text-accent font-semibold tracking-widest mt-0.5">
-                  CONSTRUCTION
-                </span>
-              </div>
+            <Link to="/" className="flex items-center group">
+              <img 
+                src={logoLight} 
+                alt="Tarkiib Construction Logo" 
+                className="h-9 w-auto transform group-hover:scale-105 transition-transform duration-300"
+              />
             </Link>
-            <p className="text-white/70 text-sm leading-relaxed mt-2">
-              Somalia's premier construction and engineering partner. Delivering high-quality building construction, civil infrastructure, and design-build solutions.
+            <p className="text-white/70 text-sm leading-relaxed mt-2 font-sans">
+              {t("footer.desc", "Somalia's premier construction and engineering partner. Delivering high-quality building construction, civil infrastructure, and design-build solutions.")}
             </p>
             {/* Social Links */}
             <div className="flex items-center gap-3 mt-4">
@@ -56,19 +54,21 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-accent mb-6">Quick Links</h3>
+            <h3 className="text-sm font-semibold tracking-wider uppercase text-accent mb-6">
+              {t("footer.links", "Quick Links")}
+            </h3>
             <ul className="space-y-3">
               {[
-                { name: "Home", path: "/" },
-                { name: "About Us", path: "/about" },
-                { name: "Our Services", path: "/services" },
-                { name: "Project Portfolio", path: "/projects" },
-                { name: "Contact & Support", path: "/contact" }
+                { name: t("nav.home", "Home"), path: "/" },
+                { name: t("nav.about", "About Us"), path: "/about" },
+                { name: t("nav.whatWeDo", "What We Do"), path: "/services" },
+                { name: t("nav.projects", "Projects"), path: "/projects" },
+                { name: t("nav.contact", "Contact"), path: "/contact" }
               ].map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.path}
-                    className="text-sm text-white/75 hover:text-accent transition-colors flex items-center gap-1 group"
+                    className="text-sm text-white/75 hover:text-accent transition-colors flex items-center gap-1 group font-sans"
                   >
                     <span>{link.name}</span>
                     <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -78,57 +78,62 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Services */}
+          {/* Services (What We Do) */}
           <div>
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-accent mb-6">Our Services</h3>
-            <ul className="space-y-3 text-sm text-white/75">
-              <li>
-                <Link to="/services" className="hover:text-accent transition-colors">Building Construction</Link>
-              </li>
-              <li>
-                <Link to="/services" className="hover:text-accent transition-colors">Civil Engineering</Link>
-              </li>
-              <li>
-                <Link to="/services" className="hover:text-accent transition-colors">Renovation & Remodeling</Link>
-              </li>
-              <li>
-                <Link to="/services" className="hover:text-accent transition-colors">Project Management</Link>
-              </li>
-              <li>
-                <Link to="/services" className="hover:text-accent transition-colors">Interior & Exterior Finishing</Link>
-              </li>
+            <h3 className="text-sm font-semibold tracking-wider uppercase text-accent mb-6">
+              {t("footer.services", "What We Do")}
+            </h3>
+            <ul className="space-y-3 text-sm text-white/75 font-sans">
+              {servicesData.map((s) => {
+                const title = currentLanguage === "so" ? (s.titleSo || s.title) : s.title;
+                return (
+                  <li key={s.id}>
+                    <Link to={`/services#${s.id}`} className="hover:text-accent transition-colors">
+                      {title}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           {/* Contact Details */}
           <div className="flex flex-col gap-4 text-sm">
-            <h3 className="text-sm font-semibold tracking-wider uppercase text-accent mb-2">Office Address</h3>
-            <div className="flex gap-3 text-white/75">
+            <h3 className="text-sm font-semibold tracking-wider uppercase text-accent mb-2">
+              {t("footer.addressTitle", "Office Address")}
+            </h3>
+            <div className="flex gap-3 text-white/75 font-sans">
               <MapPin className="w-5 h-5 text-accent shrink-0" />
               <div>
-                <p className="font-semibold text-white">Waaberi Mall</p>
-                <p>Makkah Al Mukarramah Avenue</p>
-                <p>Mogadishu, Somalia</p>
+                <p className="font-semibold text-white">
+                  {t("footer.address.mall", "Suite 506, Waaberi Mall")}
+                </p>
+                <p>
+                  {t("footer.address.street", "Makkah Al Mukarramah Ave.")}
+                </p>
+                <p>
+                  {t("footer.address.city", "Mogadishu, Somalia")}
+                </p>
               </div>
             </div>
-            <div className="flex items-center gap-3 text-white/75">
+            <div className="flex items-center gap-3 text-white/75 font-sans">
               <Phone className="w-4 h-4 text-accent" />
               <a href="tel:+252610907050" className="hover:text-accent transition-colors">+252 61 0907050</a>
             </div>
-            <div className="flex items-center gap-3 text-white/75">
+            <div className="flex items-center gap-3 text-white/75 font-sans">
               <Mail className="w-4 h-4 text-accent" />
-              <a href="mailto:info@tarkiib.so" className="hover:text-accent transition-colors">info@tarkiib.so</a>
+              <a href="mailto:info@tarkiib.com" className="hover:text-accent transition-colors">info@tarkiib.com</a>
             </div>
           </div>
 
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-white/60">
-          <p>&copy; {currentYear} Tarkiib Construction. All rights reserved.</p>
+        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-white/60 font-sans">
+          <p>&copy; {currentYear} {t("footer.copyright", "Tarkiib Construction. All rights reserved.")}</p>
           <div className="flex gap-4 mt-4 sm:mt-0">
-            <a href="#" className="hover:text-accent transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-accent transition-colors">Terms of Service</a>
+            <a href="#" className="hover:text-accent transition-colors">{t("footer.privacy", "Privacy Policy")}</a>
+            <a href="#" className="hover:text-accent transition-colors">{t("footer.terms", "Terms of Service")}</a>
           </div>
         </div>
       </div>

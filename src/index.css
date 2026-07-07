@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #0B3B5A;
-  --color-accent: #F4B544;
-  --color-primary-dark: #07253a;
-  --color-accent-dark: #d8992e;
+  --color-primary: #043B5A;
+  --color-accent: #FBB03C;
+  --color-primary-dark: #02253a;
+  --color-accent-dark: #e59d2a;
   
-  --font-sans: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Montserrat', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -15,6 +16,9 @@
   }
   body {
     @apply font-sans bg-slate-50 text-slate-900 overflow-x-hidden antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
   }
 }
 

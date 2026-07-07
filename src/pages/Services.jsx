@@ -5,6 +5,11 @@ import { ChevronDown, ChevronUp, Check, ArrowRight, Building2, HardHat, Hammer, 
 import { servicesData } from "../data/servicesData";
 import PageHeader from "../components/PageHeader";
 import AnimatedSection from "../components/AnimatedSection";
+import { useLanguage } from "../context/LanguageContext";
+import projectSunset from "../assets/project-sunset.jpg";
+import projectSunsetDetailed from "../assets/project-sunset-detailed.jpg";
+import projectResidential from "../assets/project-residential.jpg";
+import projectNight from "../assets/project-night.jpg";
 
 const iconMap = {
   Building2: Building2,
@@ -16,15 +21,16 @@ const iconMap = {
 };
 
 const imageMap = {
-  "building-construction": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80",
+  "building-construction": projectSunset,
   "civil-engineering": "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80",
-  "renovation-remodeling": "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=800&q=80",
-  "project-management": "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?auto=format&fit=crop&w=800&q=80",
-  "interior-exterior-finishing": "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80",
-  "design-build": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80"
+  "renovation-remodeling": projectNight,
+  "project-management": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
+  "interior-exterior-finishing": projectResidential,
+  "design-build": projectSunsetDetailed
 };
 
 export default function Services() {
+  const { t } = useLanguage();
   const [activeId, setActiveId] = useState("building-construction");
   const location = useLocation();
 
@@ -51,8 +57,8 @@ export default function Services() {
     <div className="w-full">
       {/* Page Header */}
       <PageHeader
-        title="Our Services"
-        subtitle="Professional structural execution, architectural drafting, civil utilities, and high-end fitouts tailored for developers in Somalia."
+        title={t("services.header.title", "What We Do")}
+        subtitle={t("services.header.subtitle", "Professional structural execution, architectural drafting, civil utilities, and high-end fitouts tailored for developers in Somalia.")}
       />
 
       <section className="py-20 bg-white">

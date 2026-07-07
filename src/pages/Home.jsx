@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   ShieldAlert,
@@ -13,7 +13,9 @@ import {
   Compass,
   Zap,
   TrendingUp,
-  Scale
+  Scale,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { servicesData } from "../data/servicesData";
 import { projectsData } from "../data/projectsData";
@@ -23,126 +25,224 @@ import Timeline from "../components/Timeline";
 import CTASection from "../components/CTASection";
 import Modal from "../components/Modal";
 import AnimatedSection from "../components/AnimatedSection";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const { currentLanguage, t } = useLanguage();
 
   // Take the first 3 services and 3 projects for the home overview
   const featuredServices = servicesData.slice(0, 3);
   const featuredProjects = projectsData.slice(0, 3);
 
+  const slides = [
+    {
+      bgImage: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1600&q=80",
+      badge: t("home.hero.badge1", "Mogadishu's Premier Builders"),
+      title: t("home.hero.title1", "Your Ultimate Construction Partner"),
+      desc: t("home.hero.desc1", "Delivering professional building construction, civil engineering, infrastructure, and project management solutions across Somalia.")
+    },
+    {
+      bgImage: "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=1600&q=80",
+      badge: t("home.hero.badge2", "Engineering Excellence"),
+      title: t("home.hero.title2", "Precision Engineered Infrastructure"),
+      desc: t("home.hero.desc2", "Designing and executing structural, civil, and hydraulic engineering works to international specifications.")
+    },
+    {
+      bgImage: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=80",
+      badge: t("home.hero.badge3", "Precision & Integrity"),
+      title: t("home.hero.title3", "Modern Architectural Masterpieces"),
+      desc: t("home.hero.desc3", "Crafting bespoke commercial structures and premium residential spaces from concept to turnkey delivery.")
+    }
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  const renderTitle = (titleText, highlightWord) => {
+    if (!highlightWord) return titleText;
+    const parts = titleText.split(highlightWord);
+    if (parts.length > 1) {
+      return (
+        <>
+          {parts[0]}
+          <span className="text-accent">{highlightWord}</span>
+          {parts[1]}
+        </>
+      );
+    }
+    return titleText;
+  };
+
   const whyChooseUsData = [
     {
-      title: "Experienced Professionals",
-      desc: "Our engineering and architectural design leads hold international credentials and decades of regional building experience.",
+      title: t("home.capabilities.expTitle", "Experienced Professionals"),
+      desc: t("home.capabilities.expDesc", "Our engineering and architectural design leads hold international credentials and decades of regional building experience."),
       icon: Users
     },
     {
-      title: "Quality Construction",
-      desc: "We strictly apply international standards in concrete casting, reinforcement, and masonry work, guaranteeing long-lasting properties.",
+      title: t("home.capabilities.qualTitle", "Quality Construction"),
+      desc: t("home.capabilities.qualDesc", "We strictly apply international standards in concrete casting, reinforcement, and masonry work, guaranteeing long-lasting properties."),
       icon: Award
     },
     {
-      title: "Reliable Delivery",
-      desc: "Using critical path project schedules, we track daily progress to complete constructions within pre-agreed timelines.",
+      title: t("home.capabilities.relTitle", "Reliable Delivery"),
+      desc: t("home.capabilities.relDesc", "Using critical path project schedules, we track daily progress to complete constructions within pre-agreed timelines."),
       icon: Clock
     },
     {
-      title: "Transparent Communication",
-      desc: "Clients receive weekly photo summaries, cash-flow ledger listings, and milestone validation sheets.",
+      title: t("home.capabilities.commTitle", "Transparent Communication"),
+      desc: t("home.capabilities.commDesc", "Clients receive weekly photo summaries, cash-flow ledger listings, and milestone validation sheets."),
       icon: Compass
     },
     {
-      title: "Innovative Solutions",
-      desc: "From virtual 3D drafting to solar-grid utility engineering, we build using cutting-edge methodologies.",
+      title: t("home.capabilities.innTitle", "Innovative Solutions"),
+      desc: t("home.capabilities.innDesc", "From virtual 3D drafting to solar-grid utility engineering, we build using cutting-edge methodologies."),
       icon: Zap
     },
     {
-      title: "Client-Focused Approach",
-      desc: "We adapt layouts, design finishes, and schedules to match the unique functional requests of each developer.",
+      title: t("home.capabilities.cliTitle", "Client-Focused Approach"),
+      desc: t("home.capabilities.cliDesc", "We adapt layouts, design finishes, and schedules to match the unique functional requests of each developer."),
       icon: TrendingUp
     }
   ];
 
   const commitmentData = [
-    { title: "Safety First", desc: "Strict site fencing, high-visibility vest requirements, and safety training modules for all laborers.", icon: ShieldAlert },
-    { title: "Quality Assurance", desc: "Routine concrete slump tests, cube crushing tests, and independent supervisor validations.", icon: ShieldCheck },
-    { title: "Skilled Workforce", desc: "All masons, carpenters, surveyors, and MEP engineers undergo strict training audits.", icon: Wrench },
-    { title: "Modern Equipment", desc: "Deploying high-efficiency concrete mixers, precise topographic levels, and transport vehicles.", icon: Scale },
-    { title: "Sustainable Practices", desc: "Energy conservation design layouts, solar integration capabilities, and low-waste plumbing routing.", icon: Zap },
-    { title: "Project Transparency", desc: "Open ledger policies where procurement invoices can be audited by our partners.", icon: Briefcase }
+    { title: t("home.safety.firstTitle", "Safety First"), desc: t("home.safety.firstDesc", "Strict site fencing, high-visibility vest requirements, and safety training modules for all laborers."), icon: ShieldAlert },
+    { title: t("home.safety.qaTitle", "Quality Assurance"), desc: t("home.safety.qaDesc", "Routine concrete slump tests, cube crushing tests, and independent supervisor validations."), icon: ShieldCheck },
+    { title: t("home.safety.workTitle", "Skilled Workforce"), desc: t("home.safety.workDesc", "All masons, carpenters, surveyors, and MEP engineers undergo strict training audits."), icon: Wrench },
+    { title: t("home.safety.equipTitle", "Modern Equipment"), desc: t("home.safety.equipDesc", "Deploying high-efficiency concrete mixers, precise topographic levels, and transport vehicles."), icon: Scale },
+    { title: t("home.safety.sustTitle", "Sustainable Practices"), desc: t("home.safety.sustDesc", "Energy conservation design layouts, solar integration capabilities, and low-waste plumbing routing."), icon: Zap },
+    { title: t("home.safety.transTitle", "Project Transparency"), desc: t("home.safety.transDesc", "Open ledger policies where procurement invoices can be audited by our partners."), icon: Briefcase }
   ];
 
   return (
     <div className="w-full">
-      {/* 1. HERO SECTION */}
+      {/* 1. HERO CAROUSEL SECTION */}
       <section className="relative h-screen flex items-center justify-center bg-primary text-white overflow-hidden">
-        {/* Visual Mesh & Gradients */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary-dark via-primary/95 to-slate-900 z-0" />
-        <div className="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] z-0" />
-        <div className="absolute top-1/4 right-1/4 w-[40rem] h-[40rem] rounded-full bg-accent/20 blur-3xl z-0" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
-          {/* Animated badge header */}
-          <motion.span
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            className="px-3.5 py-1.5 bg-accent/20 border border-accent text-accent text-xs font-bold uppercase tracking-widest rounded mb-6 select-none"
-          >
-            Mogadishu's Premier Builders
-          </motion.span>
-
-          {/* Headline Reveal */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight uppercase max-w-4xl"
-          >
-            Your Ultimate <span className="text-accent">Construction</span> Partner
-          </motion.h1>
-
-          {/* Subheadline Reveal */}
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-6 text-white/80 text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed"
-          >
-            Delivering professional building construction, civil engineering, infrastructure, and project management solutions across Somalia.
-          </motion.p>
-
-          {/* Call to Actions */}
+        {/* Background slide images */}
+        <AnimatePresence mode="wait">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-10 flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
+            key={currentSlide}
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.0, ease: "easeInOut" }}
+            className="absolute inset-0 z-0"
           >
-            <Link to="/contact">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full sm:w-auto px-8 py-4 bg-accent hover:bg-accent-dark text-primary font-extrabold uppercase tracking-wider rounded shadow-lg transition-colors cursor-pointer"
-              >
-                Request Quote
-              </motion.button>
-            </Link>
-            <Link to="/projects">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full sm:w-auto px-8 py-4 bg-transparent hover:bg-white/10 border border-white/30 text-white font-bold uppercase tracking-wider rounded transition-colors cursor-pointer"
-              >
-                Explore Projects
-              </motion.button>
-            </Link>
+            {/* Visual Mesh & Gradients */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-primary-dark/95 via-primary/85 to-slate-900/90 z-10" />
+            <img
+              src={slides[currentSlide].bgImage}
+              alt="Tarkiib Construction Background"
+              className="w-full h-full object-cover object-center"
+            />
           </motion.div>
+        </AnimatePresence>
+
+        <div className="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] z-10" />
+        <div className="absolute top-1/4 right-1/4 w-[40rem] h-[40rem] rounded-full bg-accent/15 blur-3xl z-10 pointer-events-none" />
+
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentSlide}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -30 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col items-center"
+            >
+              {/* Animated badge header */}
+              <span className="px-3.5 py-1.5 bg-accent/20 border border-accent text-accent text-xs font-bold uppercase tracking-widest rounded mb-6 select-none">
+                {slides[currentSlide].badge}
+              </span>
+
+              {/* Headline Reveal */}
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight uppercase max-w-4xl font-heading">
+                {renderTitle(
+                  slides[currentSlide].title,
+                  currentLanguage === "so"
+                    ? currentSlide === 0
+                      ? "Dhismaha"
+                      : currentSlide === 1
+                      ? "Naqshadeeyay"
+                      : "Casri ah"
+                    : currentSlide === 0
+                    ? "Construction"
+                    : currentSlide === 1
+                    ? "Infrastructure"
+                    : "Masterpieces"
+                )}
+              </h1>
+
+              {/* Subheadline Reveal */}
+              <p className="mt-6 text-white/85 text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed font-sans">
+                {slides[currentSlide].desc}
+              </p>
+
+              {/* Call to Actions */}
+              <div className="mt-10 flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <Link to="/contact">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full sm:w-auto px-8 py-4 bg-accent hover:bg-accent-dark text-primary font-extrabold uppercase tracking-wider rounded shadow-lg transition-colors cursor-pointer"
+                  >
+                    {t("common.requestQuote", "Request Quote")}
+                  </motion.button>
+                </Link>
+                <Link to="/projects">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full sm:w-auto px-8 py-4 bg-transparent hover:bg-white/10 border border-white/30 text-white font-bold uppercase tracking-wider rounded transition-colors cursor-pointer"
+                  >
+                    {t("common.exploreProjects", "Explore Projects")}
+                  </motion.button>
+                </Link>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* Floating Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-1 opacity-70">
+        {/* Slide Selector Indicators */}
+        <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2 flex gap-3 z-30">
+          {slides.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrentSlide(idx)}
+              className={`w-3.5 h-3.5 rounded-full transition-all duration-300 ${
+                currentSlide === idx ? "bg-accent scale-110" : "bg-white/30 hover:bg-white/50"
+              } cursor-pointer`}
+              aria-label={`Go to slide ${idx + 1}`}
+            />
+          ))}
+        </div>
+
+        {/* Navigation Arrows */}
+        <button
+          onClick={() => setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1))}
+          className="absolute left-6 top-1/2 -translate-y-1/2 hidden md:flex w-12 h-12 rounded-full border border-white/20 hover:border-white/50 bg-white/5 hover:bg-white/10 text-white items-center justify-center transition-all z-30 cursor-pointer"
+          aria-label="Previous slide"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <button
+          onClick={() => setCurrentSlide((prev) => (prev + 1) % slides.length)}
+          className="absolute right-6 top-1/2 -translate-y-1/2 hidden md:flex w-12 h-12 rounded-full border border-white/20 hover:border-white/50 bg-white/5 hover:bg-white/10 text-white items-center justify-center transition-all z-30 cursor-pointer"
+          aria-label="Next slide"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+
+        {/* Floating Scroll Indicator */}
+        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-1 opacity-70 z-20">
           <span className="text-[10px] uppercase font-bold tracking-widest text-white/60">Scroll Down</span>
           <motion.div
             animate={{ y: [0, 6, 0] }}
@@ -157,13 +257,15 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <AnimatedSection variant="fade-up">
-              <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">Our Capabilities</span>
+              <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">
+                {t("home.capabilities.tag", "Our Capabilities")}
+              </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-primary uppercase">
-                Why Choose Tarkiib
+                {t("home.capabilities.title", "Why Choose Tarkiib")}
               </h2>
               <div className="w-12 h-1 bg-accent mx-auto mt-4 mb-5" />
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                Tarkiib stands for transparency, engineering precision, and reliability. We ensure that your construction project is executed cleanly and safely.
+                {t("home.capabilities.desc", "Tarkiib stands for transparency, engineering precision, and reliability. We ensure that your construction project is executed cleanly and safely.")}
               </p>
             </AnimatedSection>
           </div>
@@ -201,20 +303,22 @@ export default function Home() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
             <div className="max-w-2xl">
               <AnimatedSection variant="fade-right">
-                <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">Our Solutions</span>
+                <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">
+                  {t("home.offerings.tag", "What We Do")}
+                </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-primary uppercase">
-                  Construction Offerings
+                  {t("home.offerings.title", "Construction Offerings")}
                 </h2>
                 <div className="w-12 h-1 bg-accent mt-4 mb-5" />
                 <p className="text-slate-600 text-sm leading-relaxed">
-                  From initial earthworks surveying to structural block framework and premium interior fitouts, we offer unified end-to-end design and building services.
+                  {t("home.offerings.desc", "From initial earthworks surveying to structural block framework and premium interior fitouts, we offer unified end-to-end design and building services.")}
                 </p>
               </AnimatedSection>
             </div>
             <AnimatedSection variant="fade-left" className="mt-6 md:mt-0">
               <Link to="/services">
                 <button className="px-6 py-3 bg-[#0B3B5A] hover:bg-primary-dark text-white font-bold text-sm uppercase tracking-wider rounded transition-colors flex items-center gap-2 group cursor-pointer">
-                  All Services
+                  {t("common.allServices", "All Services")}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </Link>
@@ -234,13 +338,15 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <AnimatedSection variant="fade-up">
-              <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">Step-by-Step</span>
+              <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">
+                {t("home.process.tag", "Step-by-Step")}
+              </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-primary uppercase">
-                Our Construction Process
+                {t("home.process.title", "Our Construction Process")}
               </h2>
               <div className="w-12 h-1 bg-accent mx-auto mt-4 mb-5" />
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                Tarkiib removes construction stress by structuring work into clear milestones. Here is how we ensure project success:
+                {t("home.process.desc", "Tarkiib removes construction stress by structuring work into clear milestones. Here is how we ensure project success:")}
               </p>
             </AnimatedSection>
           </div>
@@ -255,20 +361,22 @@ export default function Home() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
             <div className="max-w-2xl">
               <AnimatedSection variant="fade-right">
-                <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">Featured Work</span>
+                <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">
+                  {t("home.projects.tag", "Featured Work")}
+                </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-primary uppercase">
-                  Projects Showcase
+                  {t("home.projects.title", "Projects Showcase")}
                 </h2>
                 <div className="w-12 h-1 bg-accent mt-4 mb-5" />
                 <p className="text-slate-600 text-sm leading-relaxed">
-                  Explore how we apply concrete engineering and aesthetic styling to infrastructure, residential, and corporate projects in Somalia.
+                  {t("home.projects.desc", "Explore how we apply concrete engineering and aesthetic styling to infrastructure, residential, and corporate projects in Somalia.")}
                 </p>
               </AnimatedSection>
             </div>
             <AnimatedSection variant="fade-left" className="mt-6 md:mt-0">
               <Link to="/projects">
                 <button className="px-6 py-3 bg-[#0B3B5A] hover:bg-primary-dark text-white font-bold text-sm uppercase tracking-wider rounded transition-colors flex items-center gap-2 group cursor-pointer">
-                  Browse Portfolio
+                  {t("common.browsePortfolio", "Browse Portfolio")}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </Link>
@@ -292,13 +400,15 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <AnimatedSection variant="fade-up">
-              <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">Standards of Excellence</span>
+              <span className="text-accent font-bold text-xs uppercase tracking-widest block mb-2">
+                {t("home.safety.tag", "Standards of Excellence")}
+              </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-primary uppercase">
-                Safety & Quality Commitment
+                {t("home.safety.title", "Safety & Quality Commitment")}
               </h2>
               <div className="w-12 h-1 bg-accent mx-auto mt-4 mb-5" />
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                Tarkiib does not take safety or material compromises. We strictly follow security layouts and verify raw material metrics at every milestone.
+                {t("home.safety.desc", "Tarkiib does not take safety or material compromises. We strictly follow security layouts and verify raw material metrics at every milestone.")}
               </p>
             </AnimatedSection>
           </div>

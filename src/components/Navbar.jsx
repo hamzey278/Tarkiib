@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X, ArrowRight, Building2 } from "lucide-react";
+import { Menu, X, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "../context/LanguageContext";
+import logoLight from "../assets/logo-light.svg";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const { currentLanguage, toggleLanguage, t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,11 +29,11 @@ export default function Navbar() {
   }, [location]);
 
   const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "About", path: "/about" },
-    { name: "Services", path: "/services" },
-    { name: "Projects", path: "/projects" },
-    { name: "Contact", path: "/contact" }
+    { name: t("nav.home", "Home"), path: "/" },
+    { name: t("nav.about", "About Us"), path: "/about" },
+    { name: t("nav.whatWeDo", "What We Do"), path: "/services" },
+    { name: t("nav.projects", "Projects"), path: "/projects" },
+    { name: t("nav.contact", "Contact"), path: "/contact" }
   ];
 
   return (
@@ -45,18 +48,12 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center shadow-md transform group-hover:scale-105 transition-transform">
-                <Building2 className="text-primary w-6 h-6 stroke-[2.5]" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-sans font-extrabold text-xl text-white tracking-wider leading-none">
-                  TARKIIB
-                </span>
-                <span className="font-sans text-[10px] text-accent font-semibold tracking-widest mt-0.5">
-                  CONSTRUCTION
-                </span>
-              </div>
+            <Link to="/" className="flex items-center group">
+              <img 
+                src={logoLight} 
+                alt="Tarkiib Construction Logo" 
+                className="h-10 w-auto transform group-hover:scale-105 transition-transform duration-300"
+              />
             </Link>
 
             {/* Desktop Navigation Links */}
@@ -87,15 +84,25 @@ export default function Navbar() {
               ))}
             </nav>
 
-            {/* Request Quote Button */}
-            <div className="hidden md:block">
+            {/* Language Switcher and Request Quote */}
+            <div className="hidden md:flex items-center gap-5">
+              <button
+                onClick={toggleLanguage}
+                className="flex items-center gap-1 text-xs font-bold tracking-wider uppercase text-white/80 hover:text-white px-3 py-1.5 rounded-full border border-white/10 hover:border-white/30 bg-white/5 transition-all cursor-pointer"
+                aria-label="Toggle language"
+              >
+                <span className={currentLanguage === "en" ? "text-accent" : "text-white/60"}>EN</span>
+                <span className="text-white/20">|</span>
+                <span className={currentLanguage === "so" ? "text-accent" : "text-white/60"}>SO</span>
+              </button>
+
               <Link to="/contact?quote=true">
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.98 }}
-                  className="px-5 py-2.5 bg-accent hover:bg-accent-dark text-primary font-bold text-sm tracking-wide rounded-md shadow-md hover:shadow-accent/20 transition-colors flex items-center gap-2 group"
+                  className="px-5 py-2.5 bg-accent hover:bg-accent-dark text-primary font-bold text-sm tracking-wide rounded-md shadow-md hover:shadow-accent/20 transition-colors flex items-center gap-2 group cursor-pointer"
                 >
-                  Request Quote
+                  {t("nav.requestQuote", "Request Quote")}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </motion.button>
               </Link>
@@ -123,7 +130,7 @@ export default function Navbar() {
             transition={{ duration: 0.2 }}
             className="fixed inset-0 top-[60px] z-40 bg-primary/95 backdrop-blur-lg md:hidden flex flex-col justify-start px-6 pt-10 pb-6 border-t border-white/5"
           >
-            <nav className="flex flex-col gap-6 mb-8">
+            <nav className="flex flex-col gap-6 mb-6">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.path}
@@ -138,9 +145,22 @@ export default function Navbar() {
                 </NavLink>
               ))}
             </nav>
+
+            <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/5">
+              <span className="text-sm font-semibold tracking-wider uppercase text-white/60">Language / Luqadda</span>
+              <button
+                onClick={toggleLanguage}
+                className="flex items-center gap-1.5 text-sm font-bold tracking-widest uppercase text-white px-4 py-2 rounded-full border border-white/10 bg-white/5"
+              >
+                <span className={currentLanguage === "en" ? "text-accent" : "text-white/60"}>EN</span>
+                <span className="text-white/20">|</span>
+                <span className={currentLanguage === "so" ? "text-accent" : "text-white/60"}>SO</span>
+              </button>
+            </div>
+
             <Link to="/contact?quote=true" className="w-full mt-auto">
-              <button className="w-full py-4 bg-accent hover:bg-accent-dark text-primary font-bold tracking-widest rounded-md shadow-lg flex items-center justify-center gap-2 text-base">
-                Request Quote
+              <button className="w-full py-4 bg-accent hover:bg-accent-dark text-primary font-bold tracking-widest rounded-md shadow-lg flex items-center justify-center gap-2 text-base cursor-pointer">
+                {t("nav.requestQuote", "Request Quote")}
                 <ArrowRight className="w-5 h-5" />
               </button>
             </Link>

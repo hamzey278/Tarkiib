@@ -1,33 +1,36 @@
 import { motion } from "framer-motion";
 import { MessageSquare, ClipboardList, HardHat, ShieldCheck } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function Timeline() {
+  const { t } = useLanguage();
+
   const steps = [
     {
       stepNum: "01",
-      title: "Consultation",
-      desc: "Understand project goals, spatial requirements, budget limitations, and site parameters. We lay out the ground rules and coordinate initial design requirements.",
+      title: t("home.process.consultTitle", "Consultation"),
+      desc: t("home.process.consultDesc", "Understand project goals, spatial requirements, budget limitations, and site parameters. We lay out the ground rules and coordinate initial design requirements."),
       icon: MessageSquare,
       color: "bg-[#0B3B5A]"
     },
     {
       stepNum: "02",
-      title: "Planning & Design",
-      desc: "Develop detailed 3D designs, engineering blueprints, materials lists, exact costs, schedules, and secure municipality permits to ensure zero design friction.",
+      title: t("home.process.planTitle", "Planning & Design"),
+      desc: t("home.process.planDesc", "Develop detailed 3D designs, engineering blueprints, materials lists, exact costs, schedules, and secure municipality permits to ensure zero design friction."),
       icon: ClipboardList,
       color: "bg-[#F4B544]"
     },
     {
       stepNum: "03",
-      title: "Construction",
-      desc: "Execute concrete pouring, structural blockwork, utility piping routing, and finishes according to strict international engineering norms under strict safety audits.",
+      title: t("home.process.constructTitle", "Construction"),
+      desc: t("home.process.constructDesc", "Execute concrete pouring, structural blockwork, utility piping routing, and finishes according to strict international engineering norms under strict safety audits."),
       icon: HardHat,
       color: "bg-[#0B3B5A]"
     },
     {
       stepNum: "04",
-      title: "Inspection & Handover",
-      desc: "Execute full inspections, test utilities, clean facades, compile structural documentation, and deliver completed keys to our client under guaranteed warranties.",
+      title: t("home.process.inspectTitle", "Inspection & Handover"),
+      desc: t("home.process.inspectDesc", "Execute full inspections, test utilities, clean facades, compile structural documentation, and deliver completed keys to our client under guaranteed warranties."),
       icon: ShieldCheck,
       color: "bg-[#F4B544]"
     }

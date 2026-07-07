@@ -22,6 +22,8 @@ function ScrollToTop() {
   return null;
 }
 
+import { LanguageProvider } from "./context/LanguageContext";
+
 function AppContent() {
   return (
     <div className="flex flex-col min-h-screen">
@@ -54,7 +56,9 @@ function AppContent() {
 export default function App() {
   return (
     <Router>
-      <AppContent />
+      <LanguageProvider>
+        <AppContent />
+      </LanguageProvider>
     </Router>
   );
 }
